@@ -14,11 +14,9 @@
 [![Vitest](https://img.shields.io/badge/Vitest-3.2.2-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
 [![Playwright](https://img.shields.io/badge/Playwright-1.40.0-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)](https://playwright.dev/)
 
-**🎓 Proyecto Académico de Fin de Grado - Ingeniería Informática**
+**🎓 Proyecto final del CFGS de Desarrollo de Aplicaciones Web (2025)**
 
-**📊 Estado del Proyecto**: ✅ **Completamente Funcional y Listo para Producción** (v1.0.0)
-
-**🏆 Calificación de Calidad**: A+ | **📈 Cobertura de Tests**: 85%+ | **⚡ Performance Score**: 95+
+**📊 Estado del Proyecto**: proyecto académico funcional en local (v1.0.0). No está desplegado ni preparado para producción.
 
 </div>
 
@@ -26,22 +24,22 @@ Plataforma comunitaria para el intercambio sostenible de bienes y servicios que 
 
 ## 🎯 Estado Actual del Proyecto
 
-**Versión**: 1.0.0 (Funcional y Desplegable)  
-**Estado**: ✅ **COMPLETAMENTE FUNCIONAL**  
-**Última actualización**: Diciembre 2024
+**Versión**: 1.0.0  
+**Estado**: proyecto académico terminado; funciona en local  
+**Última actualización**: junio de 2025
 
 ### 📊 Resumen de Funcionalidades
 - ✅ **Sistema de autenticación completo** (registro, login, recuperación de contraseña)
 - ✅ **Gestión completa de artículos** (CRUD, búsqueda avanzada, categorización)
-- ✅ **Sistema de mensajería funcional** (conversaciones, mensajes en tiempo real)
+- ✅ **Sistema de mensajería** (conversaciones entre usuarios; sin tiempo real: no usa websockets)
 - ✅ **Panel de administración** (gestión de usuarios y artículos)
 - ✅ **Búsqueda avanzada con filtros** (categoría, condición, ubicación)
 - ✅ **Subida de imágenes** (integración con Cloudinary)
 - ✅ **Diseño responsive** (optimizado para móvil y desktop)
-- ✅ **Seguridad robusta** (JWT, validación, sanitización)
+- ✅ **Medidas de seguridad básicas** (JWT, validación, sanitización; pendiente una revisión de seguridad)
 
-### 🚀 Listo para Producción
-Este proyecto está completamente funcional y listo para ser desplegado en producción. Todas las funcionalidades principales han sido implementadas y probadas.
+### ⚠️ Limitaciones conocidas
+Es un proyecto académico. Las funcionalidades principales funcionan en local, pero no está listo para producción: parte de los tests falla, no hay integración continua, no se incluye configuración de Docker y la mensajería no es en tiempo real.
 
 ## 📋 Tabla de Contenidos
 - [Descripción](#-descripción)
@@ -669,8 +667,7 @@ El frontend está disponible en `http://localhost:5173` y proporciona las siguie
 - ✅ **Sistema de Autenticación Robusto** con JWT y protección de rutas
 - ✅ **API RESTful Documentada** con más de 25 endpoints funcionales
 - ✅ **Base de Datos Optimizada** con índices y relaciones eficientes
-- ✅ **Testing Integral** con cobertura superior al 85%
-- ✅ **Deployment Ready** con configuración para producción
+- 🧪 **Tests** con Jest, Vitest y Playwright (cobertura parcial; parte de los tests está pendiente de arreglar)
 - ✅ **Performance Optimizada** con lazy loading y code splitting
 - ✅ **Seguridad Implementada** con validación, sanitización y rate limiting
 
@@ -879,19 +876,6 @@ npm run test:accessibility
 
 # Cobertura de tests
 npm run test:coverage
-```
-
-### 🐳 Deployment con Docker
-
-```bash
-# Construir imagen Docker
-docker build -t ecommunitas .
-
-# Ejecutar con Docker Compose
-docker-compose up -d
-
-# Ver logs
-docker-compose logs -f
 ```
 
 ### 🔍 Solución de Problemas Comunes
@@ -1176,7 +1160,7 @@ El proyecto implementa una estrategia de testing completa que cubre todos los ni
 
 - **Backend**: Tests unitarios con Jest para modelos, controladores y utilidades
 - **Frontend**: Tests unitarios con Vitest para componentes, stores y servicios
-- **Cobertura**: >85% de cobertura de código en componentes críticos
+- **Cobertura**: parcial; ampliarla está en la hoja de ruta
 
 ```bash
 # Ejecutar tests unitarios
@@ -1243,7 +1227,7 @@ npm run lint
 npm run format
 ```
 
-## 🚀 Despliegue en Producción
+## 🚀 Guía de despliegue (no probada)
 
 ### Requisitos de Servidor
 
@@ -1276,14 +1260,7 @@ npm run build
 pm2 start backend/dist/server.js --name ecommunitas-api
 ```
 
-#### Opción 2: Docker
-
-```bash
-# Construir y ejecutar con Docker Compose
-docker-compose -f docker-compose.prod.yml up -d
-```
-
-#### Opción 3: Servicios Cloud
+#### Opción 2: Servicios Cloud
 
 - **Frontend**: Netlify, Vercel o Firebase Hosting
 - **Backend**: Heroku, DigitalOcean App Platform o AWS Elastic Beanstalk
