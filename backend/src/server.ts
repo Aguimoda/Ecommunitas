@@ -297,7 +297,15 @@ app.use(express.json());
  * - Access-Control-Allow-Headers
  * - Access-Control-Allow-Credentials
  */
-app.use(cors());
+// Solo el frontend propio. FRONTEND_URL admite varias direcciones separadas por comas.
+const origenesPermitidos = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map(url => url.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+if (process.env.NODE_ENV !== 'production') {
+  origenesPermitidos.push('http://localhost:3000', 'http://localhost:5173');
+}
+app.use(cors({ origin: origenesPermitidos, credentials: true }));
 
 /**
  * Middleware de logging para desarrollo

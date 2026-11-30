@@ -233,6 +233,7 @@ export const searchItems = asyncHandler(async (req: Request, res: Response, next
      * Solo mostrar artículos disponibles para intercambio
      */
     query.available = true;
+    query.moderationStatus = { $ne: 'rejected' };
 
     // ========================================================================
     // BÚSQUEDA GEOESPACIAL
@@ -370,7 +371,7 @@ export const searchItems = asyncHandler(async (req: Request, res: Response, next
      * Incluye información básica del usuario propietario
      */
     let itemsQuery = Item.find(query)
-      .populate('user', 'name email')
+      .populate('user', 'name avatar')
       .skip(startIndex)
       .limit(limitNum);
 
@@ -492,7 +493,7 @@ export const getItem = asyncHandler(async (req: Request, res: Response, next: Ne
      * Buscar artículo por ID e incluir información del usuario propietario
      * Población limitada a campos públicos del usuario
      */
-    const item = await Item.findById(req.params.id).populate('user', 'name email');
+    const item = await Item.findById(req.params.id).populate('user', 'name avatar');
 
     /**
      * Verificar si el artículo existe
@@ -684,7 +685,7 @@ export const createItem = asyncHandler(async (req: Request, res: Response, next:
      * Poblar información del usuario propietario en la respuesta
      * Incluir solo campos públicos del usuario
      */
-    await item.populate('user', 'name email');
+    await item.populate('user', 'name avatar');
 
     /**
      * Enviar respuesta exitosa con el artículo creado
@@ -946,7 +947,7 @@ export const updateItem = asyncHandler(async (req: Request, res: Response, next:
     item = await Item.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true
-    }).populate('user', 'name email');
+    }).populate('user', 'name avatar');
 
     /**
      * Enviar respuesta exitosa con artículo actualizado
@@ -1177,7 +1178,7 @@ export const itemPhotoUpload = asyncHandler(async (req: Request, res: Response, 
           new: true,
           runValidators: true
         }
-      ).populate('user', 'name email');
+      ).populate('user', 'name avatar');
 
       /**
        * Enviar respuesta exitosa con artículo actualizado
@@ -1251,7 +1252,7 @@ export const getItemsByUser = asyncHandler(async (req: Request, res: Response, n
      * Ordenar por fecha de creación (más recientes primero)
      */
     const items = await Item.find(query)
-      .populate('user', 'name email')
+      .populate('user', 'name avatar')
       .sort({ createdAt: -1 })
       .skip(startIndex)
       .limit(limitNum);
@@ -1355,6 +1356,7 @@ export const getMyItems = asyncHandler(async (req: Request, res: Response, next:
     if (status !== 'all') {
       if (status === 'available') {
         query.available = true;
+    query.moderationStatus = { $ne: 'rejected' };
       } else if (status === 'unavailable') {
         query.available = false;
       } else if (['pending', 'approved', 'rejected'].includes(status as string)) {
@@ -1371,7 +1373,7 @@ export const getMyItems = asyncHandler(async (req: Request, res: Response, next:
      * Ordenar por fecha de creación (más recientes primero)
      */
     const items = await Item.find(query)
-      .populate('user', 'name email')
+      .populate('user', 'name avatar')
       .sort({ createdAt: -1 })
       .skip(startIndex)
       .limit(limitNum);

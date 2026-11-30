@@ -71,7 +71,11 @@ const router = express.Router();
  * @returns { success, data: item }
  */
 router.route('/')
-  .get(advancedResults(Item, 'user'), getItems)  // Con middleware de resultados avanzados
+  .get(advancedResults(Item, { path: 'user', select: 'name avatar' }, {
+    // Listado público: solo estos filtros y nunca artículos retirados o rechazados
+    allowed: ['category', 'condition', 'location'],
+    base: { available: true, moderationStatus: { $ne: 'rejected' } }
+  }), getItems)  // Con middleware de resultados avanzados
   .post(protect, createItem);  // Requiere autenticación
 
 // ============================================================================
