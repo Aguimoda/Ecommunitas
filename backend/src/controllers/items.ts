@@ -515,6 +515,12 @@ export const getItem = asyncHandler(async (req: Request, res: Response, next: Ne
   }
 });
 
+// Campos que puede escribir quien publica. Dueño, moderación e imágenes los decide el servidor.
+const CAMPOS_EDITABLES = ['title', 'description', 'category', 'condition', 'location', 'coordinates', 'available'];
+
+const soloEditables = (body: Record<string, unknown> = {}): Record<string, any> =>
+  Object.fromEntries(Object.entries(body).filter(([campo]) => CAMPOS_EDITABLES.includes(campo)));
+
 /**
  * @desc    Crear un nuevo artículo en el marketplace
  * @route   POST /api/v1/items
@@ -535,6 +541,7 @@ export const createItem = asyncHandler(async (req: Request, res: Response, next:
      * Agregar ID del usuario autenticado al artículo
      * El usuario se obtiene del middleware de autenticación
      */
+    req.body = soloEditables(req.body);
     req.body.user = (req as any).user.id;
 
     // ========================================================================
@@ -754,7 +761,8 @@ export const updateItem = asyncHandler(async (req: Request, res: Response, next:
      */
     if (req.body.existingImages) {
       try {
-        finalImageUrls = JSON.parse(req.body.existingImages);
+        finalImageUrls = JSON.parse(req.body.existingImages)
+          .filter((url: string) => item!.imageUrls?.includes(url));
       } catch (e) {
         finalImageUrls = [];
       }
@@ -766,7 +774,8 @@ export const updateItem = asyncHandler(async (req: Request, res: Response, next:
      */
     if (req.body.existingImagePublicIds) {
       try {
-        finalImagePublicIds = JSON.parse(req.body.existingImagePublicIds);
+        finalImagePublicIds = JSON.parse(req.body.existingImagePublicIds)
+          .filter((id: string) => item!.imagePublicIds?.includes(id));
       } catch (e) {
         finalImagePublicIds = [];
       }
@@ -870,7 +879,9 @@ export const updateItem = asyncHandler(async (req: Request, res: Response, next:
           * La función deleteImage extrae automáticamente el public_id de la URL
           */
          for (const imageUrl of imagesToDeleteArray) {
-           await deleteImage(imageUrl);
+           if (item.imageUrls?.includes(imageUrl)) {
+             await deleteImage(imageUrl);
+           }
          }
        } catch (e) {
          // Error deleting images from Cloudinary
@@ -944,7 +955,13 @@ export const updateItem = asyncHandler(async (req: Request, res: Response, next:
      * new: true retorna el documento actualizado
      * runValidators: true ejecuta validaciones del esquema
      */
-    item = await Item.findByIdAndUpdate(req.params.id, req.body, {
+    const cambios = {
+      ...soloEditables(req.body),
+      imageUrls: finalImageUrls,
+      imagePublicIds: finalImagePublicIds
+    };
+
+    item = await Item.findByIdAndUpdate(req.params.id, cambios, {
       new: true,
       runValidators: true
     }).populate('user', 'name avatar');

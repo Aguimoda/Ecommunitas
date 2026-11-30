@@ -175,6 +175,52 @@ describe('Items Integration Tests', () => {
     });
   });
 
+  describe('Campos que el usuario no puede escribir', () => {
+    const ajenos = () => ({
+      moderationStatus: 'approved',
+      user: new mongoose.Types.ObjectId().toString(),
+      imageUrls: ['https://res.cloudinary.com/x/image/upload/v1/items/ajena.jpg'],
+      imagePublicIds: ['items/ajena']
+    });
+
+    const comprobar = async (id) => {
+      const guardado = await Item.findById(id);
+      const dueño = await User.findOne({ email: 'test@example.com' });
+      expect(guardado.moderationStatus).toBe('pending');
+      expect(guardado.user.toString()).toBe(dueño.id);
+      expect(guardado.imageUrls).toHaveLength(0);
+      expect(guardado.imagePublicIds).toHaveLength(0);
+    };
+
+    it('los ignora al crear', async () => {
+      const res = await request(app)
+        .post('/api/v1/items')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({ ...testItem, ...ajenos() });
+      expect(res.statusCode).toBe(201);
+      await comprobar(res.body.data._id);
+    });
+
+    it('los ignora al editar, también como imágenes existentes', async () => {
+      const creado = await request(app)
+        .post('/api/v1/items')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send(testItem);
+      const res = await request(app)
+        .put(`/api/v1/items/${creado.body.data._id}`)
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          title: 'Título nuevo',
+          ...ajenos(),
+          existingImages: JSON.stringify(ajenos().imageUrls),
+          existingImagePublicIds: JSON.stringify(ajenos().imagePublicIds)
+        });
+      expect(res.statusCode).toBe(200);
+      expect(res.body.data.title).toBe('Título nuevo');
+      await comprobar(creado.body.data._id);
+    });
+  });
+
   describe('Datos que no deben salir', () => {
     let itemId;
 
