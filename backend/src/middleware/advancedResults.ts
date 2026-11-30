@@ -79,7 +79,13 @@ interface QueryRequest extends Request {
  * // GET /items?price[gte]=100&price[lte]=500
  * ```
  */
-const advancedResults = (model: Model<any>, populate?: string | object) => async (
+// Para listados públicos: solo se admiten los filtros de `allowed` y `base` se aplica siempre.
+interface PublicList {
+  allowed: string[];
+  base: Record<string, unknown>;
+}
+
+const advancedResults = (model: Model<any>, populate?: string | object, publicList?: PublicList) => async (
   req: QueryRequest,
   res: AdvancedResultsResponse,
   next: NextFunction
@@ -102,10 +108,19 @@ const advancedResults = (model: Model<any>, populate?: string | object) => async
   queryStr = queryStr.replace(/\b(gt|gte|lt|lte|in)\b/g, match => `$${match}`);
 
   // Encontrar el recurso
-  query = model.find(JSON.parse(queryStr));
+  let filter = JSON.parse(queryStr);
+  if (publicList) {
+    // Solo texto plano: así no se cuelan operadores de MongoDB
+    const permitidos = publicList.allowed
+      .filter(campo => typeof req.query[campo] === 'string' && req.query[campo])
+      .map(campo => [campo, req.query[campo]]);
+    filter = { ...Object.fromEntries(permitidos), ...publicList.base };
+  }
+
+  query = model.find(filter);
 
   // Seleccionar campos relevantes
-  if (req.query.select) {
+  if (req.query.select && !publicList) {
     const fields = req.query.select.split(',').join(' ');
     query = query.select(fields);
   }
@@ -134,10 +149,11 @@ const advancedResults = (model: Model<any>, populate?: string | object) => async
 
   // Paginación de los resultados 
   const page = parseInt(req.query.page || '1', 10) || 1;
-  const limit = parseInt(req.query.limit || '25', 10) || 25;
+  const pedido = parseInt(req.query.limit || '25', 10) || 25;
+  const limit = publicList ? Math.min(Math.max(pedido, 1), 100) : pedido;
   const startIndex = (page - 1) * limit;
   const endIndex = page * limit;
-  const total = await model.countDocuments();
+  const total = await model.countDocuments(filter);
 
   query = query.skip(startIndex).limit(limit);
 

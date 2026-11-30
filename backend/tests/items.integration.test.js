@@ -175,6 +175,41 @@ describe('Items Integration Tests', () => {
     });
   });
 
+  describe('Datos que no deben salir', () => {
+    let itemId;
+
+    beforeEach(async () => {
+      const res = await request(app)
+        .post('/api/v1/items')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send(testItem);
+      itemId = res.body.data._id;
+    });
+
+    it('no muestra el correo del dueño en listado, detalle ni búsqueda', async () => {
+      for (const url of ['/api/v1/items', `/api/v1/items/${itemId}`, '/api/v1/items/search']) {
+        const res = await request(app).get(url);
+        expect(res.statusCode).toBe(200);
+        expect(JSON.stringify(res.body)).not.toContain('test@example.com');
+      }
+    });
+
+    it('no permite ver rechazados aunque se pidan', async () => {
+      await Item.updateOne({ _id: itemId }, { moderationStatus: 'rejected' });
+      for (const url of ['/api/v1/items', '/api/v1/items?moderationStatus=rejected', '/api/v1/items/search']) {
+        const res = await request(app).get(url);
+        expect(res.body.data).toHaveLength(0);
+      }
+    });
+
+    it('solo permite el CORS del frontend propio', async () => {
+      const ajeno = await request(app).get('/api/v1/items').set('Origin', 'https://ajeno.example');
+      expect(ajeno.headers['access-control-allow-origin']).toBeUndefined();
+      const propio = await request(app).get('/api/v1/items').set('Origin', 'http://localhost:3000');
+      expect(propio.headers['access-control-allow-origin']).toBe('http://localhost:3000');
+    });
+  });
+
   describe('GET /api/v1/items/:id', () => {
     let itemId;
 
