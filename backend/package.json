@@ -54,6 +54,12 @@
     "type-check": "tsc --noEmit",
     "start:legacy": "node server.js"
   },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFiles": ["<rootDir>/tests/setup.js"],
+    "testMatch": ["<rootDir>/tests/**/*.test.js"],
+    "testTimeout": 30000
+  },
   "keywords": [
     "trueque",
     "economía circular",
@@ -102,6 +108,7 @@
     "jest-html-reporters": "^3.1.7",
     "mongodb-memory-server": "^10.1.4",
     "nodemon": "^3.1.10",
+    "rimraf": "^6.1.4",
     "supertest": "^7.1.1",
     "ts-node": "^10.9.2",
     "typescript": "^5.8.3"
