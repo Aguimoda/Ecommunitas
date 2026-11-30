@@ -56,7 +56,7 @@ export const protect = async (req: AuthenticatedRequest, res: Response, next: Ne
     req.headers.authorization.startsWith('Bearer')
   ) {
     token = req.headers.authorization.split(' ')[1];
-  } else if (req.cookies.token) {
+  } else if (req.cookies?.token) {
     token = req.cookies.token;
   }
 

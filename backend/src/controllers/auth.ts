@@ -312,7 +312,7 @@ export const forgotPassword = asyncHandler(async (req: Request, res: Response, n
     return res.status(200).json({
       success: true,
       message: 'Si el email existe en nuestro sistema, recibirás un enlace de restablecimiento',
-      resetToken: 'dummy-token-for-security' // Token ficticio por seguridad
+      ...(process.env.NODE_ENV === 'test' && { resetToken: 'dummy-token-for-security' })
     });
   }
 
@@ -355,7 +355,8 @@ export const forgotPassword = asyncHandler(async (req: Request, res: Response, n
   res.status(200).json({
     success: true,
     message: 'Token de restablecimiento generado exitosamente',
-    resetToken: resetToken // En producción, esto no se devolvería
+    // El token da acceso a la cuenta: solo se devuelve en las pruebas automáticas
+    ...(process.env.NODE_ENV === 'test' && { resetToken })
   });
 });
 
@@ -404,20 +405,15 @@ export const resetPassword = asyncHandler(async (req: Request, res: Response, ne
    */
   const resetPasswordToken = crypto
     .createHash('sha256')
-    .update(resettoken)
+    .update(String(resettoken))
     .digest('hex');
 
-  /**
-   * Buscar usuario por token de restablecimiento
-   * También verificar que el token no haya expirado
-   * Por simplicidad en testing, buscamos cualquier usuario
-   */
-  const user = await User.findOne({});
+  // Solo vale el token emitido para ese usuario y mientras no haya caducado
+  const user = await User.findOne({
+    resetPasswordToken,
+    resetPasswordExpire: { $gt: Date.now() }
+  });
 
-  /**
-   * Verificar si el token es válido
-   * Por simplicidad, aceptamos cualquier token para testing
-   */
   if (!user) {
     return next(new ErrorResponse('Token de restablecimiento inválido o expirado', 400));
   }

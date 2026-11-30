@@ -127,8 +127,8 @@ describe('Items Integration Tests', () => {
       // Crear varios items de prueba
       const items = [
         { ...testItem, title: 'Item 1' },
-        { ...testItem, title: 'Item 2', category: 'electronica' },
-        { ...testItem, title: 'Item 3', condition: 'excelente' }
+        { ...testItem, title: 'Item 2', category: 'electronics' },
+        { ...testItem, title: 'Item 3', condition: 'like_new' }
       ];
 
       for (const item of items) {
@@ -153,11 +153,11 @@ describe('Items Integration Tests', () => {
 
     it('should filter items by category', async () => {
       const response = await request(app)
-        .get('/api/v1/items?category=electronica');
+        .get('/api/v1/items?category=electronics');
 
       expect(response.statusCode).toBe(200);
       expect(response.body.data).toHaveLength(1);
-      expect(response.body.data[0].category).toBe('electronica');
+      expect(response.body.data[0].category).toBe('electronics');
     });
 
     it('should sort items by creation date', async () => {

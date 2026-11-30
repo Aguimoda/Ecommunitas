@@ -169,10 +169,26 @@ describe('Sistema de Autenticación', () => {
       expect(response.body.resetToken).toBeDefined();
     });
 
-    it('debería permitir restablecer la contraseña con un token válido', async () => {
-      // Esta prueba es más compleja y requeriría simular el flujo completo
-      // incluyendo la generación del token y su uso posterior
-      // Se omite la implementación detallada por simplicidad
+    const crearYPedirToken = async () => {
+      await User.create({ name: 'Usuario Reset', email: 'reset@example.com', password: 'Password123!' });
+      const res = await request(app).post('/api/v1/auth/forgotpassword').send({ email: 'reset@example.com' });
+      return res.body.resetToken;
+    };
+
+    it('rechaza un token inventado y no cambia la contraseña de nadie', async () => {
+      await crearYPedirToken();
+      const res = await request(app).put('/api/v1/auth/resetpassword/inventado').send({ password: 'Atacante123!' });
+      expect(res.statusCode).toBe(400);
+      const login = await request(app).post('/api/v1/auth/login').send({ email: 'reset@example.com', password: 'Password123!' });
+      expect(login.statusCode).toBe(200);
+    });
+
+    it('permite restablecer la contraseña con el token válido, una sola vez', async () => {
+      const token = await crearYPedirToken();
+      const res = await request(app).put(`/api/v1/auth/resetpassword/${token}`).send({ password: 'NuevaClave123!' });
+      expect(res.statusCode).toBe(200);
+      const otra = await request(app).put(`/api/v1/auth/resetpassword/${token}`).send({ password: 'OtraClave123!' });
+      expect(otra.statusCode).toBe(400);
     });
   });
 });
